@@ -1,0 +1,29 @@
+# Credentials and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+# Runtime data and dependencies
+node_modules/
+data/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.log
+*.bak
+*.backup
+# Generated output and local tooling
+dist/
+cloud-miniapp/
+coverage/
+.openai/
+.codex/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.zip
+*.tar.gz
