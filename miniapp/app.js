@@ -7,8 +7,10 @@ let countryExclusionEditor=null;
 import {analyzeReadiness,PREPARATION_LEVELS} from './readiness.js';
 let preparationSettings={level:'basics',hoursPerWeek:10};
 try{const saved=JSON.parse(localStorage.getItem('jobradar-preparation')||'{}');if(PREPARATION_LEVELS.includes(saved.level))preparationSettings.level=saved.level;if([5,10,20].includes(saved.hoursPerWeek))preparationSettings.hoursPerWeek=saved.hoursPerWeek;}catch{}
+let sidebarCollapsed=false;try{sidebarCollapsed=localStorage.getItem('jobradar-sidebar')==='collapsed';}catch{}
 const tg = window.Telegram?.WebApp;
 const paths = {
+ menu:'M4 6h16M4 12h16M4 18h16',
  user:'M20 21v-2a6 6 0 0 0-6-6h-4a6 6 0 0 0-6 6v2M16 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0',plus:'M12 5v14M5 12h14',
  arrow:'M5 19 19 5M5 5h14v14',search:'M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -123,10 +125,14 @@ function filterCount() {return Object.entries(state.filters).filter(([k,v])=>!['
 function shell() {
   const profile=state.bootstrap?.user;
   const name=state.careerProfile?.displayName || profile?.firstName || t('Your workspace');
-  root.innerHTML=`<div class="layout"><aside class="sidebar"><div class="brand"><span class="brand-mark">${icon('arrow')}</span>jobradar</div><nav class="nav" aria-label="Main navigation">${navButton('explore','Discover','grid',true)}${navButton('internships','Internships','sparkle',true)}${navButton('saved','Saved jobs','bookmark',true)}${navButton('alerts','Job alerts','bell',true)}${navButton('profile','Profile','user',true)}</nav><div class="sidebar-bottom"><div class="scope-note"><strong>${icon('globe')}Tech careers worldwide</strong>English listings. Full details, right here in Telegram.</div><button class="nav-button" data-view="sources">${icon('info')}<span>Sources & estimates</span></button><button class="sidebar-user" data-view="profile" aria-label="Profile"><span class="avatar">${state.careerProfile?.displayName||profile?.firstName?e((state.careerProfile?.displayName||profile.firstName).split(/\s+/).slice(0,2).map(n=>n[0]).join('').toUpperCase()):icon('user')}</span><div><strong>${e(name)}</strong><span>${profile?'Connected with Telegram':'Telegram job finder'}</span></div></button></div></aside>
-    <main class="main"><div class="topbar"><div class="breadcrumb">Workspace ${icon('chevron')} <span id="breadcrumb-label">Discover</span></div><div class="brand mobile-brand"><span class="brand-mark">${icon('arrow')}</span>jobradar</div><div class="topbar-actions"><div class="top-status"><span class="live-dot"></span>Tech careers worldwide</div><div class="language-switch" role="group" aria-label="Interface language"><button data-language="ru" class="${language==='ru'?'active':''}" aria-pressed="${language==='ru'}">RU</button><button data-language="en" class="${language==='en'?'active':''}" aria-pressed="${language==='en'}">EN</button></div><button class="header-profile-button" data-view="profile" aria-label="Profile" title="Profile">${icon('user')}</button><button class="theme-button" data-action="toggle-theme" aria-label="Switch color theme">${icon('moon')}</button></div></div><div id="page"></div></main>
+  root.innerHTML=`<div class="layout ${sidebarCollapsed?'sidebar-collapsed':''}"><aside class="sidebar" id="app-sidebar"><div class="sidebar-heading"><div class="brand"><span class="brand-mark">${icon('arrow')}</span>jobradar</div><button class="sidebar-dismiss" data-action="toggle-sidebar" aria-controls="app-sidebar" aria-label="Hide navigation menu" title="Hide navigation menu">${icon('x')}</button></div><nav class="nav" aria-label="Main navigation">${navButton('explore','Discover','grid',true)}${navButton('internships','Internships','sparkle',true)}${navButton('saved','Saved jobs','bookmark',true)}${navButton('alerts','Job alerts','bell',true)}${navButton('profile','Profile','user',true)}</nav><div class="sidebar-bottom"><div class="scope-note"><strong>${icon('globe')}Tech careers worldwide</strong>English listings. Full details, right here in Telegram.</div><button class="nav-button" data-view="sources">${icon('info')}<span>Sources & estimates</span></button><button class="sidebar-user" data-view="profile" aria-label="Profile"><span class="avatar">${state.careerProfile?.displayName||profile?.firstName?e((state.careerProfile?.displayName||profile.firstName).split(/\s+/).slice(0,2).map(n=>n[0]).join('').toUpperCase()):icon('user')}</span><div><strong>${e(name)}</strong><span>${profile?'Connected with Telegram':'Telegram job finder'}</span></div></button></div></aside>
+    <main class="main"><div class="topbar"><div class="workspace-heading"><button class="sidebar-toggle" data-action="toggle-sidebar" aria-controls="app-sidebar" aria-expanded="${!sidebarCollapsed}" aria-label="Toggle navigation menu" title="Toggle navigation menu">${icon('menu')}</button><div class="breadcrumb">Workspace ${icon('chevron')} <span id="breadcrumb-label">Discover</span></div></div><div class="brand mobile-brand"><span class="brand-mark">${icon('arrow')}</span>jobradar</div><div class="topbar-actions"><div class="top-status"><span class="live-dot"></span>Tech careers worldwide</div><div class="language-switch" role="group" aria-label="Interface language"><button data-language="ru" class="${language==='ru'?'active':''}" aria-pressed="${language==='ru'}">RU</button><button data-language="en" class="${language==='en'?'active':''}" aria-pressed="${language==='en'}">EN</button></div><button class="header-profile-button" data-view="profile" aria-label="Profile" title="Profile">${icon('user')}</button><button class="theme-button" data-action="toggle-theme" aria-label="Switch color theme">${icon('moon')}</button></div></div><div id="page"></div></main>
     <nav class="bottom-nav" aria-label="Main navigation">${navButton('explore','Discover','grid')}${navButton('internships','Internships','sparkle')}${navButton('saved','Saved','bookmark')}${navButton('alerts','Alerts','bell')}${navButton('profile','Profile','user')}</nav></div>`;
-  renderPage();
+  renderPage();updateSidebar();
+}
+function updateSidebar(){
+  document.querySelector('.layout')?.classList.toggle('sidebar-collapsed',sidebarCollapsed);
+  document.querySelectorAll('[data-action="toggle-sidebar"]').forEach(button=>button.setAttribute('aria-expanded',String(!sidebarCollapsed)));
 }
 function renderPage() {
   const page=document.querySelector('#page');
@@ -339,6 +345,7 @@ document.addEventListener('click',async event=>{
     case 'translate-job':return translateActiveJob(action);
     case 'original-job':translationRequest++;if(state.activeJob)renderJob(state.activeJob.original,state.activeJob.isSnapshot);return;
     case 'toggle-theme':try{localStorage.setItem('jobradar-theme',document.body.dataset.theme==='dark'?'light':'dark');}catch{}theme();return;
+    case 'toggle-sidebar':sidebarCollapsed=!sidebarCollapsed;try{localStorage.setItem('jobradar-sidebar',sidebarCollapsed?'collapsed':'expanded');}catch{}updateSidebar();if(sidebarCollapsed)document.querySelector('.sidebar-toggle')?.focus();return;
     case 'filters':return openFilters();
     case 'close-modal':return closeModal();
     case 'load-more':action.disabled=true;await fetchJobs(true);return;

@@ -1,6 +1,7 @@
 export let language='ru';
 try{language=localStorage.getItem('jobradar-language')==='en'?'en':'ru';}catch{}
 const ru={
+ 'Hide navigation menu':'Скрыть меню','Toggle navigation menu':'Показать или скрыть меню',
  'Exclude countries':'Исключить страны','Clear exclusions':'Очистить исключения','Choose countries to exclude':'Выбрать страны для исключения','Search countries':'Найти страну','No countries found':'Страны не найдены','No countries excluded':'Страны не исключены','Include again':'Вернуть в поиск','Except':'Исключено:',
  'Hide listings mentioning these countries, including multi-location roles. Worldwide roles without a named country remain visible.':'Скрываем вакансии с указанными странами, в том числе с несколькими локациями. Worldwide без конкретной страны остаются в поиске.',
  'This location is also excluded. Exclusions take priority; change the location or remove its exclusion.':'Выбранная локация также исключена. Исключения имеют приоритет: измени локацию или убери страну из исключений.',

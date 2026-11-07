@@ -4,12 +4,16 @@
 
 **Tech jobs and internships. Requirements first. Inside Telegram.**
 
-[Live Mini App](https://jobradar-europe.agatt0.chatgpt.site/) · [Telegram bot](https://t.me/euworkfinderbot) · [На русском](README.ru.md)
+[Web demo](https://jobradar-europe.agatt0.chatgpt.site/) · [Open in Telegram](https://t.me/euworkfinderbot) · [На русском](README.ru.md)
 
-![JavaScript](https://img.shields.io/badge/JavaScript-ES_modules-f7df1e?logo=javascript&logoColor=181818)
-![Node.js](https://img.shields.io/badge/Node.js-24%2B-43853d?logo=nodedotjs&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ecf8e?logo=supabase&logoColor=white)
-![Development](https://img.shields.io/badge/Development-AI--assisted-ff943d)
+<table>
+  <tr>
+    <td align="center"><img src="docs/icons/javascript.svg" width="44" height="44" alt="Yellow JavaScript icon"><br><strong>JavaScript</strong><br><sub>ES modules</sub></td>
+    <td align="center"><img src="docs/icons/nodejs.svg" width="44" height="44" alt="Node.js icon"><br><strong>Node.js</strong><br><sub>24+</sub></td>
+    <td align="center"><img src="docs/icons/supabase.svg" width="44" height="44" alt="Supabase icon"><br><strong>Supabase</strong><br><sub>Edge Functions</sub></td>
+    <td align="center"><img src="docs/icons/postgresql.svg" width="44" height="44" alt="PostgreSQL icon"><br><strong>PostgreSQL</strong><br><sub>Cloud storage</sub></td>
+  </tr>
+</table>
 
 </div>
 
@@ -20,19 +24,19 @@ Job Radar brings English-language tech vacancies into a Telegram bot and Mini Ap
 ## A look inside
 
 <div align="center">
-  <img src="docs/screenshots/catalog.jpg" alt="Job catalog with company logos, technology icons and orange card highlights" width="510">
+  <img src="docs/screenshots/catalog-en.jpg" alt="English desktop job catalog with company logos, technology icons and collapsible navigation" width="1280">
 </div>
 
 <details>
 <summary>Career profile and country exclusions</summary>
 
-![Career profile](docs/screenshots/profile.jpg)
+<img src="docs/screenshots/profile-en.jpg" alt="English career profile with skills and job preferences" width="1280">
 
-<img src="docs/screenshots/country-exclusions.jpg" alt="Search filter with multiple country exclusions" width="340">
+<img src="docs/screenshots/country-exclusions-en.jpg" alt="English country exclusion filter" width="560">
 
 </details>
 
-Screenshots are examples of the interface; vacancies and counts change as sources refresh.
+Screenshots show the English interface. Original-resolution images are included in this repository; vacancies and counts change as sources refresh.
 
 ## What it does
 
@@ -153,6 +157,6 @@ The public catalog is separate from personal data. Private API requests verify T
 
 ## Attribution and licensing
 
-Third-party icon notices are retained in [BRAND_ASSETS.md](BRAND_ASSETS.md), [TECHNOLOGY_ASSETS.md](miniapp/TECHNOLOGY_ASSETS.md) and the [Devicon license](miniapp/DEVICON_LICENSE.txt).
+Third-party icon notices are retained in [BRAND_ASSETS.md](BRAND_ASSETS.md), [README icon sources](docs/ICON_ASSETS.md), [TECHNOLOGY_ASSETS.md](miniapp/TECHNOLOGY_ASSETS.md) and the [Devicon license](miniapp/DEVICON_LICENSE.txt).
 
 No project-wide software license has been selected yet. Public source visibility does not grant an additional reuse license. Third-party assets retain their own licenses and trademark restrictions.
