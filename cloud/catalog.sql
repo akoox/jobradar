@@ -17,7 +17,7 @@ language sql stable security invoker set search_path=public,pg_temp as $$
         end
       )), '[]'::jsonb),jsonb_array_length(c.jobs)::bigint
   from public.jobradar_cache c
-  where c.timestamp > (extract(epoch from now())*1000)::bigint - 172800000
+  where c.timestamp > (extract(epoch from now())*1000)::bigint - 604800000
   order by c.source;
 $$;
 revoke execute on function public.jobradar_catalog(text,text) from public,anon,authenticated;

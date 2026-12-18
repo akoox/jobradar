@@ -15,7 +15,7 @@ select cron.schedule('jobradar-imports','* * * * *',$schedule$
     url:='https://YOUR_PROJECT_REF.supabase.co/functions/v1/jobradar/ingest',
     headers:=jsonb_build_object('Content-Type','application/json','X-Jobradar-Secret',(select decrypted_secret from vault.decrypted_secrets where name='jobradar_cron')),
     body:=jsonb_build_object('batchId',id),timeout_milliseconds:=120000)
-  from public.jobradar_imports where processed_jobs is null order by created_at,id limit 40;
+  from public.jobradar_imports where processed_jobs is null order by created_at,id limit 4;
 $schedule$);
 select cron.schedule('jobradar-updates','* * * * *',$schedule$
   select net.http_post(

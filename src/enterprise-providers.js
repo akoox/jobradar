@@ -116,5 +116,12 @@ export async function hydrateJob(raw,get=publicJSON,html=publicHTML){
   }catch(error){if([404,410].includes(error.status))return null;throw error;}
 }
 export async function hydrateJobs(rows,get=publicJSON,html=publicHTML){
-  const out=[];for(let offset=0;offset<rows.length;offset+=4){out.push(...await Promise.all(rows.slice(offset,offset+4).map(row=>hydrateJob(row,get,html))));}return out.filter(Boolean);
+  const out=[];for(let offset=0;offset<rows.length;offset+=4){out.push(...await Promise.all(rows.slice(offset,offset+4).map(async row=>{
+    try{return await hydrateJob(row,get,html);}
+    catch(error){
+      if(!row?.detail||String(error?.message||'').startsWith('Invalid ')||error?.message==='Unknown detail provider')throw error;
+      console.warn('JobRadar detail lookup failed; retaining the listing for on-demand retry.',row.detail.provider,error?.status||error?.name||'Error');
+      return {...row,description:row.description||''};
+    }
+  })));}return out.filter(Boolean);
 }

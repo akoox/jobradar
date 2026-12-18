@@ -28,12 +28,16 @@ test('detail hydration retains retries and rejects untrusted detail hosts',async
  await assert.rejects(()=>hydrateJobs([{...raw,detail:{provider:'apple',url:'https://example.com/not-apple'}}]),/Invalid Apple/);
  const missing={...raw,detail:{provider:'oracle',id:'123'}};
  const rows=await hydrateJobs([raw,missing],async()=>{const error=new Error('closed');error.status=404;throw error;});assert.deepEqual(rows,[raw]);
- await assert.rejects(()=>hydrateJobs([missing],async()=>{throw new Error('temporary outage');}),/temporary outage/);
+ const fallback=await hydrateJobs([{...missing,description:''}],async()=>{const error=new Error('temporary outage');error.status=503;throw error;});assert.equal(fallback.length,1);assert.equal(fallback[0].description,'');assert.deepEqual(fallback[0].detail,missing.detail);
  const deleted={...raw,detail:{provider:'oracle',id:'123_456_ORA_DELETED'}};assert.deepEqual(await hydrateJobs([deleted]),[]);
  const apple={...raw,detail:{provider:'apple',url:'https://jobs.apple.com/en-us/details/123/test'}};
  const state={loaderData:{root:{}},errors:{jobDetails:{status:404}}};
  const html='<script>window.__staticRouterHydrationData = JSON.parse('+JSON.stringify(JSON.stringify(state))+');</script>';
  assert.deepEqual(await hydrateJobs([apple],undefined,async()=>html),[]);
+});
+test('summary metadata keeps eligible tech roles visible while details are temporarily unavailable',()=>{
+ const partial=classify({title:'Software Engineering Intern',company:'Example',location:'Berlin, Germany',url:'https://example.com/jobs/partial',description:'',type:'Internship',tags:['Software Engineering'],detail:{provider:'workday',bank:'adobe',path:'/job/Berlin/intern'}});
+ assert.ok(partial);assert.equal(partial.description,'');assert.equal(partial.type,'internship');assert.deepEqual(partial.countries,['DE']);assert.deepEqual(partial.detail,{provider:'workday',bank:'adobe',path:'/job/Berlin/intern'});
 });
 test('expanded countries, directions and technology filter keep location restrictions',()=>{
  for(const [location,code]of [['Cupertino, United States','US'],['Toronto, Canada','CA'],['Bengaluru, India','IN'],['Dubai, United Arab Emirates','AE'],['Almaty, Kazakhstan','KZ']])assert.ok(geography(location).countries.includes(code));

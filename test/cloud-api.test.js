@@ -18,10 +18,10 @@ test('cloud catalog preserves full requirements and isolates signed favorites',a
   assert.equal((await call('/api/jobs?country=US')).status,200);assert.equal((await call('/api/jobs?country=ZZ')).status,400);
   await call('/api/account',1,null,'DELETE');assert.equal(store.saved(1).length,0);store.close();
 });
-test('cloud reads never fetch sources and exclude caches older than 48 hours',async()=>{
-  const store={async all(){return [{source:'active',timestamp:Date.now()-1000,jobs:[job]},{source:'expired',timestamp:Date.now()-49*3600000,jobs:[{...job,id:'expired'}]}];}};
+test('cloud reads keep a short stale cache visible for up to seven days',async()=>{
+  const store={async all(){return [{source:'active',timestamp:Date.now()-1000,jobs:[job]},{source:'expired',timestamp:Date.now()-49*3600000,jobs:[{...job,id:'expired',title:'Legacy Engineer',url:'https://example.com/jobs/expired'}]}];}};
   const collector=new CachedCollector(store,[{key:'active'},{key:'expired'},{key:'missing'}]);await collector.refresh();
-  assert.equal(collector.jobs.length,1);assert.equal(collector.status.find(s=>s.key==='expired').count,0);assert.equal(collector.status.find(s=>s.key==='missing').state,'unavailable');
+  assert.equal(collector.jobs.length,2);assert.equal(collector.status.find(s=>s.key==='expired').count,1);assert.match(collector.status.find(s=>s.key==='expired').state,/verify listing/);assert.equal(collector.status.find(s=>s.key==='missing').state,'unavailable');
 });
 
 test('compact cloud lists query in storage and hydrate full descriptions for saved snapshots and chat',async()=>{

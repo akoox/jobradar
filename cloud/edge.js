@@ -12,7 +12,7 @@ const projectURL=Deno.env.get('SUPABASE_URL');
 const key=JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')||'{}').default||Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 const store=new SupabaseStore({url:projectURL,key});
 const sources=sourceDefinitions('');
-const origin=Deno.env.get('MINI_APP_ORIGIN');
+const origin=Deno.env.get('MINI_APP_ORIGIN')||'https://jobradar-europe.agatt0.chatgpt.site';
 if(!origin||new URL(origin).protocol!=='https:'||new URL(origin).origin!==origin)throw new Error('Set MINI_APP_ORIGIN to the HTTPS origin of your Mini App, without a trailing slash.');
 const internalURL=projectURL+'/functions/v1/jobradar';
 const equal=(a,b)=>{if(typeof a!=='string'||typeof b!=='string'||!a||a.length!==b.length)return false;return timingSafeEqual(Buffer.from(a),Buffer.from(b));};

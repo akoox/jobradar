@@ -113,10 +113,11 @@ export function classify(raw) {
   const description = plain(raw.description);
   const tags = (Array.isArray(raw.tags) ? raw.tags : []).map(plain).join(' ');
   const url = safeURL(raw.url);
-  if (!title || !company || !url || description.length < 60) return null;
+  const summaryOnly=description.length<60&&!!raw.detail;
+  if (!title || !company || !url || (description.length<60&&!summaryOnly)) return null;
   // Detect the description itself: an English title alone cannot admit a German posting.
   if (raw.language && !/^en(?:[-_]|$)/i.test(raw.language)) return null;
-  if (franc(description.slice(0, 6000), { minLength: 60 }) !== 'eng') return null;
+  if (!summaryOnly&&franc(description.slice(0, 6000), { minLength: 60 }) !== 'eng') return null;
   const role=inferRole(title,tags);
   if (!role) return null;
   const fullLocation=plain(raw.location||'Not specified');
@@ -141,7 +142,7 @@ export function classify(raw) {
   const prestige = ['top','established','emerging'].includes(raw.prestige) ? raw.prestige : 'unrated';
   const date = raw.date && Number.isFinite(Date.parse(raw.date)) ? new Date(raw.date).toISOString() : null;
   const id = createHash('sha256').update(url).digest('hex').slice(0, 20);
-  return { id, title, company, description, location, workplace, countries: geo.countries, worldwide: geo.worldwide,
+  return { id, title, company, description, ...(raw.detail?{detail:raw.detail}:{}), location, workplace, countries: geo.countries, worldwide: geo.worldwide,
     role, type, level, partTime:schedule.partTime, schedule:schedule.label, difficulty, difficultyReason: reasons.join('; ') || 'Insufficient experience information',
     prestige, skills, requirements, salary: plain(raw.salary || 'Not disclosed').slice(0, 300), date,
     dateKind: raw.dateKind || 'Published', url, source: plain(raw.source || 'Company careers').slice(0, 160) };
